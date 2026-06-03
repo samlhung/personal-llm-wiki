@@ -1,18 +1,22 @@
-# Personal AI Wiki — Design
+# Personal LLM Wiki — Design
 
 **Date:** 2026-06-02
 **Status:** Approved design, ready for implementation planning
 
 ## Overview
 
-A personal, LLM-maintained knowledge base about **AI** (models, techniques,
-concepts, people, orgs, tools, papers), built on the pattern from
-[Karpathy's LLM-wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
+A general-purpose, LLM-maintained personal knowledge base, built on the pattern
+from [Karpathy's LLM-wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
 Instead of re-retrieving raw documents at query time, the LLM agent
 **incrementally builds and maintains a persistent wiki**. Knowledge compounds
 across sessions: the user supplies sources and good questions; the agent does
 the summarizing, cross-referencing, and consistency bookkeeping.
+
+The wiki is **domain-general** — it can hold knowledge about anything (people,
+ideas, organizations, events, ...). Deep, specialized subjects are added as
+**domain forks** (e.g. AI) that layer extra rules and page types on top of the
+general core, without polluting it.
 
 The primary input is **web articles & blog posts** (added by URL). Storage is
 **plain markdown + git** — readable in any editor, no Obsidian dependency.
@@ -25,8 +29,8 @@ The primary input is **web articles & blog posts** (added by URL). Storage is
    ingest / query / lint workflows.
 
 A fourth, optional construct — **domain forks** (`domains/`) — layers extra
-domain-specific rules and material on top of the base schema for deep
-sub-domains.
+domain-specific page types, rules, and material on top of the base schema for
+deep sub-domains.
 
 ## File structure
 
@@ -42,21 +46,21 @@ personal-llm-wiki/
     sources/             # faithful markdown copyedit, 1:1 with inbox
       assets/            # renamed, meaningfully-named assets
 
-  wiki/
-    models/              # Claude, GPT-4, Llama, ...
-    techniques/          # RAG, RLHF, fine-tuning, chain-of-thought, ...
-    concepts/            # attention, scaling laws, alignment, emergence, ...
-    people/              # researchers, founders
-    orgs/                # Anthropic, OpenAI, DeepMind, ...
-    tools/               # PyTorch, LangChain, vLLM, ...
-    papers/              # per-paper synthesis pages
-    entities/            # catch-all named entities (datasets, benchmarks, events, products)
+  wiki/                  # general-purpose core types
+    people/              # individuals
+    orgs/                # organizations, groups, companies
+    places/              # locations
+    events/              # happenings, dated occurrences
+    concepts/            # ideas, theories, terms, methods
+    entities/            # catch-all named things (products, works, datasets, ...)
+    topics/              # broad subject-area hub pages
     queries/             # answered questions filed back as Q&A synthesis pages
     synthesis/           # cross-cutting pages weaving multiple sources/topics together
 
   domains/
-    <domain-name>/       # domain fork: extra rules + material applied during processing
+    <domain-name>/       # domain fork: extra page types + rules + material
       SCHEMA.md          # domain-specific instructions, layered on top of base CLAUDE.md
+      wiki/              # domain-specific pages using the fork's extra types
       ...                # domain glossaries, reference material, etc.
 ```
 
@@ -88,17 +92,17 @@ personal-llm-wiki/
 ## Wiki page convention
 
 Each page = YAML frontmatter + body. Cross-references use **relative markdown
-links** (e.g. `[Transformers](../concepts/transformers.md)`), kept **bidirectional**
+links** (e.g. `[Backgammon](../topics/backgammon.md)`), kept **bidirectional**
 (if A links to B, B links back to A).
 
 ```markdown
 ---
-title: Claude
-type: model
-aliases: [Claude Opus, Claude 3]
-tags: [llm, anthropic]
-sources: [raw/sources/2026-06-02-introducing-claude.md]
-related: [../orgs/anthropic.md, ../concepts/rlhf.md]
+title: Ada Lovelace
+type: person
+aliases: [Augusta Ada King]
+tags: [mathematics, computing-history]
+sources: [raw/sources/2026-06-02-ada-lovelace-profile.md]
+related: [../concepts/algorithm.md, ../orgs/analytical-engine-project.md]
 created: 2026-06-02
 updated: 2026-06-02
 ---
@@ -110,12 +114,13 @@ One-paragraph synthesis.
 - ...
 
 ## Connections
-- Built by [Anthropic](../orgs/anthropic.md)
-- Trained with [RLHF](../techniques/rlhf.md)
+- Worked on the [Analytical Engine](../entities/analytical-engine.md)
+- Pioneered the concept of an [algorithm](../concepts/algorithm.md)
 ```
 
-Page `type` values: `model`, `technique`, `concept`, `person`, `org`, `tool`,
-`paper`, `entity`, `query`, `synthesis` (one per wiki subfolder).
+Core `type` values (one per wiki subfolder): `person`, `org`, `place`, `event`,
+`concept`, `entity`, `topic`, `query`, `synthesis`. Domain forks may define
+additional types (see below).
 
 ## Workflows (defined in CLAUDE.md)
 
@@ -129,7 +134,8 @@ Page `type` values: `model`, `technique`, `concept`, `person`, `org`, `tool`,
    - Add bidirectional cross-references.
    - Update `index.md`.
    - Append an entry to `log.md`.
-   - If a domain fork is active, apply its `SCHEMA.md` rules during extraction.
+   - If a domain fork applies to the material, also apply its `SCHEMA.md` rules
+     and write domain pages under `domains/<name>/wiki/`.
 
 ### Query — `ask <question>`
 - Search wiki pages; synthesize an answer citing wiki pages **and** raw sources.
@@ -146,14 +152,19 @@ Page `type` values: `model`, `technique`, `concept`, `person`, `org`, `tool`,
 
 A domain fork lets the user bolt on a deep sub-domain without polluting the
 general wiki. Each `domains/<name>/` contains a `SCHEMA.md` with
-domain-specific instructions (extra conventions, glossaries, extraction rules)
-that the agent **reads and layers on top of the base `CLAUDE.md`** during
-ingest when that domain is active. Domain-specific reference material can live
-alongside `SCHEMA.md` in the same folder.
+domain-specific instructions (extra page types, conventions, glossaries,
+extraction rules) that the agent **reads and layers on top of the base
+`CLAUDE.md`** during ingest when that domain applies. Domain pages live under
+`domains/<name>/wiki/`; reference material can sit alongside `SCHEMA.md`.
+
+**Example — `domains/ai/`:** adds AI-specific page types `model`, `technique`,
+`tool`, and `paper`, plus an AI glossary and extraction rules (e.g. "for a model
+page, capture parameter count, context window, training method, and licence").
+This keeps AI knowledge deep and structured while the general core stays simple.
 
 ## Conventions
 
-- **Slugs:** lowercase-kebab-case filenames (`chain-of-thought.md`).
+- **Slugs:** lowercase-kebab-case filenames (`ada-lovelace.md`).
 - **Dates:** ISO `yyyy-mm-dd`; convert relative dates to absolute.
 - **Spelling:** Canadian English throughout.
 - **Faithfulness rule:** `raw/sources/` stays 100% true to the original;
@@ -167,7 +178,8 @@ alongside `SCHEMA.md` in the same folder.
 2. Create the directory skeleton above (with `.gitkeep` in empty dirs).
 3. Author `CLAUDE.md` (schema + the three workflows + conventions).
 4. Seed `index.md` (empty catalog grouped by type) and `log.md` (empty log).
-5. Initial commit.
+5. Provide `domains/ai/SCHEMA.md` as a worked example domain fork.
+6. Initial commit.
 
 ## Out of scope (YAGNI)
 
