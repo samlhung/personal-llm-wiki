@@ -32,7 +32,7 @@ required.
 
 ## Structure
 
-```
+```text
 CLAUDE.md          schema + workflows (the agent's instructions)
 AGENTS.md          cross-agent pointer to CLAUDE.md
 index.md           catalog of all wiki pages, grouped by type
@@ -88,3 +88,7 @@ its extra types becoming additional `wiki/` subfolders. See
 
 The full design rationale lives in
 [`docs/superpowers/specs/`](docs/superpowers/specs/).
+
+## Licence
+
+[MIT](LICENSE).
