@@ -26,7 +26,9 @@ The primary input is **web articles & blog posts** (added by URL). Storage is
 1. **Raw layer** — captured source material, in two stages (`inbox` → `sources`).
 2. **Wiki layer** — extracted, cross-referenced knowledge in typed subfolders.
 3. **Schema layer** — `CLAUDE.md` defining conventions and the
-   ingest / query / lint workflows.
+   ingest / query / lint workflows. `AGENTS.md` is a thin cross-agent entry
+   point that redirects any non-Claude agent to `CLAUDE.md` as the single
+   source of truth, so the schema is never duplicated.
 
 A fourth, optional construct — **domain forks** (`domains/`) — layers extra
 domain-specific page types, rules, and material on top of the base schema for
@@ -37,6 +39,7 @@ deep sub-domains.
 ```
 personal-llm-wiki/
   CLAUDE.md              # schema, conventions, workflows (the agent's instructions)
+  AGENTS.md              # cross-agent entry point; thin pointer to CLAUDE.md
   .gitignore             # ignores raw/inbox/ (originals are not tracked)
   index.md               # catalog of all wiki pages, grouped by type
   log.md                 # append-only activity log (ingests, queries, lints)
@@ -186,7 +189,8 @@ keeps AI knowledge deep and structured while the general core stays simple.
 1. `git init` the repository.
 2. Create the directory skeleton above (with `.gitkeep` in empty tracked dirs)
    and a `.gitignore` that excludes `raw/inbox/`.
-3. Author `CLAUDE.md` (schema + the three workflows + conventions).
+3. Author `CLAUDE.md` (schema + the three workflows + conventions), and an
+   `AGENTS.md` that points other agents to `CLAUDE.md` as the source of truth.
 4. Seed `index.md` (empty catalog grouped by type) and `log.md` (empty log).
 5. Provide `domains/ai/SCHEMA.md` as a worked example domain fork.
 6. Initial commit.
