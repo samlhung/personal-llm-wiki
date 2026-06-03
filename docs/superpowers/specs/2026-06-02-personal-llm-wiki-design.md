@@ -37,11 +37,12 @@ deep sub-domains.
 ```
 personal-llm-wiki/
   CLAUDE.md              # schema, conventions, workflows (the agent's instructions)
+  .gitignore             # ignores raw/inbox/ (originals are not tracked)
   index.md               # catalog of all wiki pages, grouped by type
   log.md                 # append-only activity log (ingests, queries, lints)
 
   raw/
-    inbox/               # ORIGINALS: yyyy-mm-dd-name.{html,pdf,docx,...}
+    inbox/               # ORIGINALS (git-ignored): yyyy-mm-dd-name.{html,pdf,docx,...}
       assets/            # original images/files, as downloaded
     sources/             # faithful markdown copyedit, 1:1 with inbox
       assets/            # renamed, meaningfully-named assets
@@ -67,6 +68,9 @@ personal-llm-wiki/
 ### Layer boundaries (important)
 
 - `raw/inbox/` is **immutable originals**. The agent reads but does not edit.
+- `raw/inbox/` is **not tracked by git** by default (see `.gitignore` below) —
+  the faithful `raw/sources/` version is the canonical, version-controlled
+  record, so the bulky originals need not bloat the repo history.
 - `raw/sources/` is a **faithful copyedit** — 100% true to the original.
   Interpretation and synthesis do **not** belong here.
 - `wiki/` is where **all interpretation, summary, and synthesis** lives.
@@ -170,12 +174,14 @@ This keeps AI knowledge deep and structured while the general core stays simple.
 - **Faithfulness rule:** `raw/sources/` stays 100% true to the original;
   synthesis lives only in `wiki/`.
 - **Cross-references:** bidirectional relative markdown links.
-- **Git:** plain markdown, committed after each ingest and lint.
+- **Git:** plain markdown, committed after each ingest and lint. `raw/inbox/` is
+  git-ignored by default (canonical record lives in `raw/sources/`).
 
 ## Setup deliverables
 
 1. `git init` the repository.
-2. Create the directory skeleton above (with `.gitkeep` in empty dirs).
+2. Create the directory skeleton above (with `.gitkeep` in empty tracked dirs)
+   and a `.gitignore` that excludes `raw/inbox/`.
 3. Author `CLAUDE.md` (schema + the three workflows + conventions).
 4. Seed `index.md` (empty catalog grouped by type) and `log.md` (empty log).
 5. Provide `domains/ai/SCHEMA.md` as a worked example domain fork.
