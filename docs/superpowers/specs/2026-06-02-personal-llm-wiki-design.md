@@ -59,10 +59,10 @@ personal-llm-wiki/
     synthesis/           # cross-cutting pages weaving multiple sources/topics together
 
   domains/
-    <domain-name>/       # domain fork: extra page types + rules + material
+    <domain-name>/       # domain fork: RULES + material only (no wiki pages here)
       SCHEMA.md          # domain-specific instructions, layered on top of base CLAUDE.md
-      wiki/              # domain-specific pages using the fork's extra types
       ...                # domain glossaries, reference material, etc.
+                         # pages it produces still go to the root wiki/ (using its extra types)
 ```
 
 ### Layer boundaries (important)
@@ -138,8 +138,9 @@ additional types (see below).
    - Add bidirectional cross-references.
    - Update `index.md`.
    - Append an entry to `log.md`.
-   - If a domain fork applies to the material, also apply its `SCHEMA.md` rules
-     and write domain pages under `domains/<name>/wiki/`.
+   - If a domain fork applies to the material, also apply its `SCHEMA.md` rules.
+     Any pages it produces are still written to the root `wiki/` (using the
+     fork's extra types as additional `wiki/` subfolders).
 
 ### Query — `ask <question>`
 - Search wiki pages; synthesize an answer citing wiki pages **and** raw sources.
@@ -155,16 +156,19 @@ additional types (see below).
 ## Domain forks (`domains/`)
 
 A domain fork lets the user bolt on a deep sub-domain without polluting the
-general wiki. Each `domains/<name>/` contains a `SCHEMA.md` with
-domain-specific instructions (extra page types, conventions, glossaries,
-extraction rules) that the agent **reads and layers on top of the base
-`CLAUDE.md`** during ingest when that domain applies. Domain pages live under
-`domains/<name>/wiki/`; reference material can sit alongside `SCHEMA.md`.
+general schema. Each `domains/<name>/` holds **rules and reference material
+only** — a `SCHEMA.md` with domain-specific instructions (extra page types,
+conventions, glossaries, extraction rules) that the agent **reads and layers on
+top of the base `CLAUDE.md`** during ingest when that domain applies, plus any
+supporting material alongside it. **A domain fork contains no wiki pages of its
+own** — every page it produces is written to the root `wiki/`, with the fork's
+extra types becoming additional `wiki/` subfolders.
 
 **Example — `domains/ai/`:** adds AI-specific page types `model`, `technique`,
 `tool`, and `paper`, plus an AI glossary and extraction rules (e.g. "for a model
 page, capture parameter count, context window, training method, and licence").
-This keeps AI knowledge deep and structured while the general core stays simple.
+Pages of those types live in `wiki/models/`, `wiki/techniques/`, etc. This
+keeps AI knowledge deep and structured while the general core stays simple.
 
 ## Conventions
 
